@@ -7,11 +7,10 @@
 <title>Chess Hidden Gambit | Guess the Opening</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -40,9 +39,7 @@ nav a {
     margin-left: 20px;
 }
 
-nav a:hover {
-    color: #60a5fa;
-}
+nav a:hover { color: #60a5fa; }
 
 main {
     max-width: 1150px;
@@ -60,9 +57,7 @@ main {
     margin-bottom: 10px;
 }
 
-.heading p {
-    color: #94a3b8;
-}
+.heading p, .muted { color: #94a3b8; }
 
 .game-info {
     display: flex;
@@ -85,7 +80,7 @@ main {
     align-items: start;
 }
 
-.panel {
+.panel, .auth-card {
     background: #151e2c;
     border: 1px solid #29374a;
     border-radius: 14px;
@@ -114,13 +109,8 @@ main {
     overflow: hidden;
 }
 
-.light {
-    background: #eeeed2;
-}
-
-.dark {
-    background: #769656;
-}
+.light { background: #eeeed2; }
+.dark { background: #769656; }
 
 .piece {
     width: 91%;
@@ -151,9 +141,7 @@ button {
     transition: 0.2s;
 }
 
-button:hover {
-    background: #365578;
-}
+button:hover { background: #365578; }
 
 button:disabled {
     opacity: 0.35;
@@ -179,21 +167,16 @@ button:disabled {
     cursor: pointer;
 }
 
-.move:hover {
-    background: #34445a;
-}
+.move:hover { background: #34445a; }
 
 .move.active {
     background: #2563eb;
     color: white;
 }
 
-.side-panel h2 {
-    margin-top: 0;
-}
+.side-panel h2 { margin-top: 0; }
 
 .muted {
-    color: #94a3b8;
     font-size: 14px;
     line-height: 1.5;
 }
@@ -254,9 +237,7 @@ button:disabled {
     font-weight: bold;
 }
 
-.primary:hover {
-    background: #1d4ed8;
-}
+.primary:hover { background: #1d4ed8; }
 
 #results {
     display: none;
@@ -279,52 +260,88 @@ footer {
     margin-top: 55px;
 }
 
-@media(max-width: 750px) {
-    .game-layout {
-        grid-template-columns: 1fr;
-    }
+/* LOGIN AND REGISTRATION */
 
-    header {
-        padding: 18px 5%;
-    }
+#game { display: none; }
 
-    nav a {
-        margin-left: 10px;
-        font-size: 13px;
-    }
-
-    .heading h1 {
-        font-size: 30px;
-    }
-
-    main {
-        margin-top: 30px;
-    }
-
-    .panel {
-        padding: 14px;
-    }
+.auth-wrap {
+    max-width: 520px;
+    margin: 55px auto;
+    padding: 0 20px;
 }
 
-/* AUTHENTICATION AND LEADERBOARD */
-#game { display: none; }
-.auth-wrap { max-width: 520px; margin: 55px auto; padding: 0 20px; }
-.auth-card { background:#151e2c; border:1px solid #29374a; border-radius:14px; padding:26px; }
-.auth-card h2 { margin-top:0; }
-.auth-tabs { display:flex; gap:10px; margin-bottom:18px; }
-.auth-tabs button { flex:1; }
-.auth-field { display:block; width:100%; margin:10px 0 14px; padding:12px; border-radius:8px; border:1px solid #40536d; background:#0c111b; color:#f1f5f9; font-size:15px; }
-.auth-message { min-height:22px; color:#93c5fd; line-height:1.5; margin-top:12px; }
-#userBar { display:none; align-items:center; gap:12px; color:#cbd5e1; }
-#logoutBtn { padding:8px 12px; }
-#leaderboard { margin-top:25px; }
-#leaderboard table { width:100%; border-collapse:collapse; }
-#leaderboard th,#leaderboard td { padding:12px 8px; text-align:left; border-bottom:1px solid #29374a; }
-#leaderboard th { color:#93c5fd; }
-.leaderboard-note { color:#94a3b8; font-size:13px; }
-@media(max-width:600px) {
-    .auth-card { padding:18px; }
-    #userBar { gap:6px; font-size:12px; }
+.auth-card { padding: 26px; }
+
+.auth-card h2 { margin-top: 0; }
+
+.auth-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.auth-tabs button { flex: 1; }
+
+.auth-field {
+    display: block;
+    width: 100%;
+    margin: 10px 0 14px;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #40536d;
+    background: #0c111b;
+    color: #f1f5f9;
+    font-size: 15px;
+}
+
+.auth-message {
+    min-height: 22px;
+    color: #93c5fd;
+    line-height: 1.5;
+    margin-top: 12px;
+}
+
+#userBar {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    color: #cbd5e1;
+}
+
+#logoutBtn { padding: 8px 12px; }
+
+#leaderboard { margin-top: 25px; }
+
+#leaderboard table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#leaderboard th, #leaderboard td {
+    padding: 12px 8px;
+    text-align: left;
+    border-bottom: 1px solid #29374a;
+}
+
+#leaderboard th { color: #93c5fd; }
+
+.leaderboard-note {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+@media(max-width: 750px) {
+    .game-layout { grid-template-columns: 1fr; }
+    header { padding: 18px 5%; }
+    nav a { margin-left: 10px; font-size: 13px; }
+    .heading h1 { font-size: 30px; }
+    main { margin-top: 30px; }
+    .panel { padding: 14px; }
+}
+
+@media(max-width: 600px) {
+    .auth-card { padding: 18px; }
+    #userBar { gap: 6px; font-size: 12px; }
 }
 </style>
 </head>
@@ -343,44 +360,56 @@ footer {
     </nav>
 </header>
 
+<!-- AUTHENTICATION -->
+
 <section class="auth-wrap" id="authPanel">
-  <div class="auth-card">
-    <h2 id="authTitle">Welcome to Chess Hidden Gambit</h2>
-    <p class="muted" id="authIntro">
-      Create an account or log in to play and compete on the global leaderboard.
-    </p>
+    <div class="auth-card">
+        <h2 id="authTitle">Welcome to Chess Hidden Gambit</h2>
 
-    <div class="auth-tabs">
-      <button type="button" id="showLoginBtn">Log in</button>
-      <button type="button" id="showRegisterBtn">Register</button>
+        <p class="muted" id="authIntro">
+            Create an account or log in to play and compete on the global leaderboard.
+        </p>
+
+        <div class="auth-tabs">
+            <button type="button" id="showLoginBtn">Log in</button>
+            <button type="button" id="showRegisterBtn">Register</button>
+        </div>
+
+        <form id="loginForm">
+            <label class="muted" for="loginEmail">Email</label>
+            <input class="auth-field" id="loginEmail" type="email"
+                   autocomplete="email" required>
+
+            <label class="muted" for="loginPassword">Password</label>
+            <input class="auth-field" id="loginPassword" type="password"
+                   autocomplete="current-password" required>
+
+            <button class="primary" type="submit">Log in and play</button>
+        </form>
+
+        <form id="registerForm" style="display:none">
+            <label class="muted" for="registerUsername">Username</label>
+            <input class="auth-field" id="registerUsername" type="text"
+                   minlength="3" maxlength="20" autocomplete="username" required>
+
+            <label class="muted" for="registerEmail">Email</label>
+            <input class="auth-field" id="registerEmail" type="email"
+                   autocomplete="email" required>
+
+            <label class="muted" for="registerPassword">
+                Password (at least 6 characters)
+            </label>
+            <input class="auth-field" id="registerPassword" type="password"
+                   minlength="6" autocomplete="new-password" required>
+
+            <button class="primary" type="submit">Create account</button>
+        </form>
+
+        <p class="auth-message" id="authMessage" role="status"></p>
     </div>
-
-    <form id="loginForm">
-      <label class="muted" for="loginEmail">Email</label>
-      <input class="auth-field" id="loginEmail" type="email" autocomplete="email" required>
-
-      <label class="muted" for="loginPassword">Password</label>
-      <input class="auth-field" id="loginPassword" type="password" autocomplete="current-password" required>
-
-      <button class="primary" type="submit">Log in and play</button>
-    </form>
-
-    <form id="registerForm" style="display:none">
-      <label class="muted" for="registerUsername">Username</label>
-      <input class="auth-field" id="registerUsername" type="text" minlength="3" maxlength="20" autocomplete="username" required>
-
-      <label class="muted" for="registerEmail">Email</label>
-      <input class="auth-field" id="registerEmail" type="email" autocomplete="email" required>
-
-      <label class="muted" for="registerPassword">Password (at least 6 characters)</label>
-      <input class="auth-field" id="registerPassword" type="password" minlength="6" autocomplete="new-password" required>
-
-      <button class="primary" type="submit">Create account</button>
-    </form>
-
-    <p class="auth-message" id="authMessage" role="status"></p>
-  </div>
 </section>
+
+<!-- GAME -->
 
 <main id="game">
 
@@ -423,9 +452,7 @@ footer {
             <div class="answers" id="answers"></div>
             <div id="feedback"></div>
 
-            <button class="primary" id="submitBtn">
-                Submit Answer
-            </button>
+            <button class="primary" id="submitBtn">Submit Answer</button>
 
             <button class="primary" id="nextRoundBtn" style="display:none">
                 Next Challenge →
@@ -442,18 +469,20 @@ footer {
 
         <p id="resultMessage"></p>
 
-        <button class="primary" id="restartBtn">
-            Play Again
-        </button>
+        <button class="primary" id="restartBtn">Play Again</button>
     </section>
 
     <section class="panel" id="leaderboard">
-      <h2>Global Leaderboard</h2>
-      <p class="muted">Top players ranked by total points.</p>
-      <div id="leaderboardContent" class="muted">Loading leaderboard...</div>
-      <p class="leaderboard-note">
-        Scores are limited to one submitted challenge per account per day.
-      </p>
+        <h2>Global Leaderboard</h2>
+        <p class="muted">Top players ranked by total points.</p>
+
+        <div id="leaderboardContent" class="muted">
+            Loading leaderboard...
+        </div>
+
+        <p class="leaderboard-note">
+            Scores are limited to one submitted challenge per account per day.
+        </p>
     </section>
 
 </main>
@@ -465,59 +494,364 @@ footer {
 <script>
 
 // ===================================
-// CHALLENGES
+// SUPABASE SETTINGS
+// ===================================
+
+// Replace these two values with your own Supabase details.
+// Use your Project URL and Publishable key ONLY.
+// NEVER use your sb_secret_ key here.
+
+const SUPABASE_URL = "fgkvolkafpnjcrwdmesg";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_M7HFSVMU-3aLPRioNfSCoA_DFb7lO2Q";
+
+// ===================================
+// SUPABASE VARIABLES
+// ===================================
+
+let supabaseClient = null;
+let currentUser = null;
+let scoreWasSubmitted = false;
+
+const authPanel = document.getElementById("authPanel");
+const gameMain = document.getElementById("game");
+const authMessage = document.getElementById("authMessage");
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
+const userBar = document.getElementById("userBar");
+const userLabel = document.getElementById("userLabel");
+const leaderboardContent = document.getElementById("leaderboardContent");
+
+// ===================================
+// AUTHENTICATION DISPLAY
+// ===================================
+
+function showAuthMode(mode) {
+    const registering = mode === "register";
+
+    loginForm.style.display = registering ? "none" : "block";
+    registerForm.style.display = registering ? "block" : "none";
+
+    document.getElementById("authTitle").textContent =
+        registering ? "Create your account" : "Welcome back";
+
+    document.getElementById("authIntro").textContent =
+        registering
+        ? "Choose a username and create an account to start playing."
+        : "Log in to continue to Chess Hidden Gambit.";
+
+    authMessage.textContent = "";
+}
+
+document.getElementById("showLoginBtn").addEventListener("click", () => {
+    showAuthMode("login");
+});
+
+document.getElementById("showRegisterBtn").addEventListener("click", () => {
+    showAuthMode("register");
+});
+
+function setSignedIn(user) {
+    currentUser = user;
+
+    const signedIn = !!user;
+
+    authPanel.style.display = signedIn ? "none" : "block";
+    gameMain.style.display = signedIn ? "block" : "none";
+    userBar.style.display = signedIn ? "inline-flex" : "none";
+
+    if (signedIn) {
+        const displayName =
+            user.user_metadata?.username || user.email || "Player";
+
+        userLabel.textContent = "Hi, " + displayName;
+
+        loadLeaderboard();
+    } else {
+        userLabel.textContent = "";
+        leaderboardContent.textContent = "Log in to view the leaderboard.";
+    }
+}
+
+// ===================================
+// LOGIN
+// ===================================
+
+loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!supabaseClient) {
+        authMessage.textContent = "Supabase is not connected. Please refresh the page.";
+        return;
+    }
+
+    authMessage.textContent = "Logging in...";
+
+    try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email: document.getElementById("loginEmail").value.trim(),
+            password: document.getElementById("loginPassword").value
+        });
+
+        if (error) {
+            authMessage.textContent = error.message;
+            return;
+        }
+
+        authMessage.textContent = "Login successful!";
+        setSignedIn(data.user);
+
+    } catch (error) {
+        authMessage.textContent = "Login error: " + error.message;
+    }
+});
+
+// ===================================
+// REGISTER
+// ===================================
+
+registerForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!supabaseClient) {
+        authMessage.textContent = "Supabase is not connected. Please refresh the page.";
+        return;
+    }
+
+    const username =
+        document.getElementById("registerUsername").value.trim();
+
+    const email =
+        document.getElementById("registerEmail").value.trim();
+
+    const password =
+        document.getElementById("registerPassword").value;
+
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
+        authMessage.textContent =
+            "Use 3–20 characters: letters, numbers or underscores.";
+        return;
+    }
+
+    authMessage.textContent = "Creating your account...";
+
+    try {
+        const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: {
+                data: { username }
+            }
+        });
+
+        if (error) {
+            authMessage.textContent = error.message;
+            return;
+        }
+
+        if (data.session) {
+            authMessage.textContent = "Account created! You can now play.";
+            setSignedIn(data.user);
+        } else {
+            showAuthMode("login");
+            authMessage.textContent =
+                "Account created! Check your email to confirm your account, then log in.";
+        }
+
+    } catch (error) {
+        authMessage.textContent = "Registration error: " + error.message;
+    }
+});
+
+// ===================================
+// LOG OUT
+// ===================================
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+    if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+    }
+
+    setSignedIn(null);
+    showAuthMode("login");
+});
+
+// ===================================
+// GLOBAL LEADERBOARD
+// ===================================
+
+async function loadLeaderboard() {
+    if (!supabaseClient || !currentUser) return;
+
+    leaderboardContent.textContent = "Loading leaderboard...";
+
+    try {
+        const { data, error } = await supabaseClient
+            .from("leaderboard")
+            .select("username,total_points,best_score,games_played")
+            .order("total_points", { ascending: false })
+            .order("best_score", { ascending: false })
+            .limit(10);
+
+        if (error) {
+            leaderboardContent.textContent =
+                "Could not load leaderboard: " + error.message;
+            return;
+        }
+
+        if (!data || data.length === 0) {
+            leaderboardContent.textContent =
+                "No scores yet. Be the first to play!";
+            return;
+        }
+
+        const table = document.createElement("table");
+        const head = document.createElement("thead");
+
+        head.innerHTML =
+            "<tr><th>#</th><th>Player</th><th>Points</th><th>Best</th></tr>";
+
+        table.appendChild(head);
+
+        const body = document.createElement("tbody");
+
+        data.forEach((player, index) => {
+            const row = document.createElement("tr");
+
+            [
+                String(index + 1),
+                player.username,
+                String(player.total_points),
+                String(player.best_score)
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            body.appendChild(row);
+        });
+
+        table.appendChild(body);
+        leaderboardContent.replaceChildren(table);
+
+    } catch (error) {
+        leaderboardContent.textContent =
+            "Leaderboard error: " + error.message;
+    }
+}
+
+// ===================================
+// SUBMIT FINAL SCORE
+// ===================================
+
+async function submitFinalScore(points) {
+    if (!supabaseClient || !currentUser || scoreWasSubmitted) return;
+
+    scoreWasSubmitted = true;
+
+    try {
+        const { error } = await supabaseClient.rpc("submit_score", {
+            p_points: points
+        });
+
+        if (error) {
+            document.getElementById("resultMessage").textContent +=
+                " Your score was not saved: " + error.message;
+            return;
+        }
+
+        document.getElementById("resultMessage").textContent +=
+            " Your score was added to the leaderboard!";
+
+        await loadLeaderboard();
+
+    } catch (error) {
+        document.getElementById("resultMessage").textContent +=
+            " Score submission error: " + error.message;
+    }
+}
+
+// ===================================
+// INITIALIZE SUPABASE
+// ===================================
+
+async function initializeSupabase() {
+    // Correctly check whether the placeholders are still present.
+    if (
+        SUPABASE_URL === "PASTE_YOUR_PROJECT_URL_HERE" ||
+        SUPABASE_PUBLISHABLE_KEY === "PASTE_YOUR_PUBLISHABLE_KEY_HERE" ||
+        !SUPABASE_URL.startsWith("https://") ||
+        !SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_")
+    ) {
+        authMessage.textContent =
+            "Supabase setup needed: check your Project URL and Publishable key in index.html.";
+        return;
+    }
+
+    if (!window.supabase || !window.supabase.createClient) {
+        authMessage.textContent =
+            "Could not load Supabase. Check your internet connection and refresh.";
+        return;
+    }
+
+    try {
+        supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_PUBLISHABLE_KEY
+        );
+
+        const { data, error } = await supabaseClient.auth.getSession();
+
+        if (error) {
+            authMessage.textContent = "Supabase error: " + error.message;
+            return;
+        }
+
+        setSignedIn(data.session ? data.session.user : null);
+
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+            setSignedIn(session ? session.user : null);
+        });
+
+        if (!data.session) {
+            showAuthMode("login");
+        }
+
+    } catch (error) {
+        authMessage.textContent =
+            "Could not connect to Supabase: " + error.message;
+    }
+}
+
+// ===================================
+// CHESS CHALLENGES
 // ===================================
 
 const challenges = [
     {
         name: "Italian Game",
         moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5"],
-        options: [
-            "Italian Game",
-            "Ruy Lopez",
-            "Scotch Game",
-            "Petrov Defense"
-        ]
+        options: ["Italian Game", "Ruy Lopez", "Scotch Game", "Petrov Defense"]
     },
     {
         name: "Ruy Lopez",
         moves: ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Ba4", "Nf6"],
-        options: [
-            "Italian Game",
-            "Ruy Lopez",
-            "Four Knights Game",
-            "Scotch Game"
-        ]
+        options: ["Italian Game", "Ruy Lopez", "Four Knights Game", "Scotch Game"]
     },
     {
         name: "Sicilian Defense",
         moves: ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3"],
-        options: [
-            "Sicilian Defense",
-            "French Defense",
-            "Caro-Kann Defense",
-            "Pirc Defense"
-        ]
+        options: ["Sicilian Defense", "French Defense", "Caro-Kann Defense", "Pirc Defense"]
     },
     {
         name: "French Defense",
         moves: ["e4", "e6", "d4", "d5", "Nc3", "Nf6"],
-        options: [
-            "French Defense",
-            "Caro-Kann Defense",
-            "Scandinavian Defense",
-            "Sicilian Defense"
-        ]
+        options: ["French Defense", "Caro-Kann Defense", "Scandinavian Defense", "Sicilian Defense"]
     },
     {
         name: "Queen's Gambit",
         moves: ["d4", "d5", "c4", "e6", "Nc3", "Nf6"],
-        options: [
-            "Queen's Gambit",
-            "London System",
-            "Colle System",
-            "Slav Defense"
-        ]
+        options: ["Queen's Gambit", "London System", "Colle System", "Slav Defense"]
     }
 ];
 
@@ -530,7 +864,6 @@ let score = 0;
 let currentMove = 0;
 let selectedAnswer = null;
 let answered = false;
-
 let currentGame;
 
 const boardElement = document.getElementById("board");
@@ -541,7 +874,6 @@ const movesElement = document.getElementById("moves");
 // ===================================
 
 function loadChallenge() {
-
     const challenge = challenges[roundIndex];
 
     currentGame = new Chess();
@@ -555,7 +887,9 @@ function loadChallenge() {
     document.getElementById("score").textContent =
         `Score: ${score} / ${challenges.length}`;
 
-    document.getElementById("feedback").style.display = "none";
+    const feedback = document.getElementById("feedback");
+    feedback.style.display = "none";
+    feedback.className = "";
 
     document.getElementById("submitBtn").style.display = "block";
     document.getElementById("nextRoundBtn").style.display = "none";
@@ -564,14 +898,12 @@ function loadChallenge() {
     answersElement.innerHTML = "";
 
     challenge.options.forEach(option => {
-
         const button = document.createElement("button");
 
         button.className = "answer";
         button.textContent = option;
 
         button.addEventListener("click", () => {
-
             if (answered) return;
 
             selectedAnswer = option;
@@ -581,15 +913,12 @@ function loadChallenge() {
             });
 
             button.classList.add("selected");
-
         });
 
         answersElement.appendChild(button);
-
     });
 
     render();
-
 }
 
 // ===================================
@@ -597,22 +926,18 @@ function loadChallenge() {
 // ===================================
 
 function getPosition(moveNumber) {
-
     const game = new Chess();
     const moves = challenges[roundIndex].moves;
 
     for (let i = 0; i < moveNumber; i++) {
-
         const result = game.move(moves[i]);
 
         if (!result) {
             throw new Error("Invalid chess move: " + moves[i]);
         }
-
     }
 
     return game;
-
 }
 
 // ===================================
@@ -620,16 +945,13 @@ function getPosition(moveNumber) {
 // ===================================
 
 function render() {
-
     const game = getPosition(currentMove);
     const position = game.board();
 
     boardElement.innerHTML = "";
 
     position.forEach((row, rowIndex) => {
-
         row.forEach((piece, colIndex) => {
-
             const square = document.createElement("div");
 
             square.className =
@@ -637,7 +959,6 @@ function render() {
                 ((rowIndex + colIndex) % 2 === 0 ? "dark" : "light");
 
             if (piece) {
-
                 const img = document.createElement("img");
 
                 img.className = "piece";
@@ -647,34 +968,27 @@ function render() {
                     ? "White chess piece"
                     : "Black chess piece";
 
-                square.appendChild(img);
-
                 img.onerror = () => {
                     console.error("Could not load chess piece:", img.src);
                 };
 
+                square.appendChild(img);
             }
 
             boardElement.appendChild(square);
-
         });
-
     });
 
     renderMoves();
 
-    document.getElementById("prevBtn").disabled =
-        currentMove === 0;
-
-    document.getElementById("startBtn").disabled =
-        currentMove === 0;
+    document.getElementById("prevBtn").disabled = currentMove === 0;
+    document.getElementById("startBtn").disabled = currentMove === 0;
 
     document.getElementById("nextBtn").disabled =
         currentMove === challenges[roundIndex].moves.length;
 
     document.getElementById("endBtn").disabled =
         currentMove === challenges[roundIndex].moves.length;
-
 }
 
 // ===================================
@@ -682,21 +996,16 @@ function render() {
 // ===================================
 
 function renderMoves() {
-
     const moves = challenges[roundIndex].moves;
 
     movesElement.innerHTML = "";
 
     moves.forEach((move, index) => {
-
         if (index % 2 === 0) {
-
             const number = document.createElement("strong");
 
             number.textContent = (Math.floor(index / 2) + 1) + ". ";
-
             movesElement.appendChild(number);
-
         }
 
         const moveButton = document.createElement("span");
@@ -709,17 +1018,13 @@ function renderMoves() {
         }
 
         moveButton.addEventListener("click", () => {
-
             currentMove = index + 1;
             render();
-
         });
 
         movesElement.appendChild(moveButton);
         movesElement.appendChild(document.createTextNode(" "));
-
     });
-
 }
 
 // ===================================
@@ -732,21 +1037,17 @@ document.getElementById("startBtn").addEventListener("click", () => {
 });
 
 document.getElementById("prevBtn").addEventListener("click", () => {
-
     if (currentMove > 0) {
         currentMove--;
         render();
     }
-
 });
 
 document.getElementById("nextBtn").addEventListener("click", () => {
-
     if (currentMove < challenges[roundIndex].moves.length) {
         currentMove++;
         render();
     }
-
 });
 
 document.getElementById("endBtn").addEventListener("click", () => {
@@ -759,7 +1060,6 @@ document.getElementById("endBtn").addEventListener("click", () => {
 // ===================================
 
 document.getElementById("submitBtn").addEventListener("click", () => {
-
     if (answered) return;
 
     if (!selectedAnswer) {
@@ -772,20 +1072,14 @@ document.getElementById("submitBtn").addEventListener("click", () => {
     const correctAnswer = challenges[roundIndex].name;
     const isCorrect = selectedAnswer === correctAnswer;
 
-    if (isCorrect) {
-        score++;
-    }
+    if (isCorrect) score++;
 
     document.querySelectorAll(".answer").forEach(button => {
-
         if (button.textContent === correctAnswer) {
             button.classList.add("correct");
-        } else if (
-            button.textContent === selectedAnswer && !isCorrect
-        ) {
+        } else if (button.textContent === selectedAnswer && !isCorrect) {
             button.classList.add("wrong");
         }
-
     });
 
     const feedback = document.getElementById("feedback");
@@ -810,7 +1104,6 @@ document.getElementById("submitBtn").addEventListener("click", () => {
         roundIndex === challenges.length - 1
         ? "See Final Score"
         : "Next Challenge →";
-
 });
 
 // ===================================
@@ -818,14 +1111,12 @@ document.getElementById("submitBtn").addEventListener("click", () => {
 // ===================================
 
 document.getElementById("nextRoundBtn").addEventListener("click", () => {
-
     if (roundIndex < challenges.length - 1) {
         roundIndex++;
         loadChallenge();
     } else {
         showResults();
     }
-
 });
 
 // ===================================
@@ -833,7 +1124,6 @@ document.getElementById("nextRoundBtn").addEventListener("click", () => {
 // ===================================
 
 function showResults() {
-
     document.getElementById("gameLayout").style.display = "none";
     document.getElementById("results").style.display = "block";
 
@@ -858,7 +1148,6 @@ function showResults() {
     document.getElementById("resultMessage").textContent = message;
 
     submitFinalScore(score * 10);
-
 }
 
 // ===================================
@@ -866,7 +1155,6 @@ function showResults() {
 // ===================================
 
 document.getElementById("restartBtn").addEventListener("click", () => {
-
     roundIndex = 0;
     score = 0;
     currentMove = 0;
@@ -878,354 +1166,14 @@ document.getElementById("restartBtn").addEventListener("click", () => {
     document.getElementById("results").style.display = "none";
 
     loadChallenge();
-
 });
 
 // ===================================
-// START
+// START WEBSITE
 // ===================================
 
 loadChallenge();
-
-</script>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-
-// ===================================
-// SUPABASE SETTINGS
-// Paste your own values between the quotation marks.
-// Use ONLY the Project URL and Publishable key.
-// NEVER put your sb_secret_ key in this file.
-// ===================================
-
-const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL_HERE";
-const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
-
-const authPanel = document.getElementById("authPanel");
-const gameMain = document.getElementById("game");
-const authMessage = document.getElementById("authMessage");
-const loginForm = document.getElementById("loginForm");
-const registerForm = document.getElementById("registerForm");
-const userBar = document.getElementById("userBar");
-const userLabel = document.getElementById("userLabel");
-const leaderboardContent = document.getElementById("leaderboardContent");
-
-let supabaseClient = null;
-let currentUser = null;
-let scoreWasSubmitted = false;
-
-function showAuthMode(mode) {
-
-  const registering = mode === "register";
-
-  loginForm.style.display = registering ? "none" : "block";
-  registerForm.style.display = registering ? "block" : "none";
-
-  document.getElementById("authTitle").textContent =
-    registering ? "Create your account" : "Welcome back";
-
-  document.getElementById("authIntro").textContent =
-    registering
-      ? "Choose a username and create an account to start playing."
-      : "Log in to continue to Chess Hidden Gambit.";
-
-  authMessage.textContent = "";
-
-}
-
-document.getElementById("showLoginBtn").addEventListener("click", () => {
-    showAuthMode("login");
-});
-
-document.getElementById("showRegisterBtn").addEventListener("click", () => {
-    showAuthMode("register");
-});
-
-function setSignedIn(user) {
-
-  currentUser = user;
-
-  const signedIn = !!user;
-
-  authPanel.style.display = signedIn ? "none" : "block";
-  gameMain.style.display = signedIn ? "block" : "none";
-  userBar.style.display = signedIn ? "inline-flex" : "none";
-
-  if (signedIn) {
-
-    const displayName =
-      user.user_metadata?.username || user.email || "Player";
-
-    userLabel.textContent = "Hi, " + displayName;
-
-    loadLeaderboard();
-
-  } else {
-
-    userLabel.textContent = "";
-    leaderboardContent.textContent = "Log in to view the leaderboard.";
-
-  }
-
-}
-
-// ===================================
-// LOGIN
-// ===================================
-
-loginForm.addEventListener("submit", async (event) => {
-
-  event.preventDefault();
-
-  if (!supabaseClient) return;
-
-  authMessage.textContent = "Logging in...";
-
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-
-    email: document.getElementById("loginEmail").value.trim(),
-
-    password: document.getElementById("loginPassword").value
-
-  });
-
-  if (error) {
-    authMessage.textContent = error.message;
-  } else {
-    authMessage.textContent = "Login successful!";
-    setSignedIn(data.user);
-  }
-
-});
-
-// ===================================
-// REGISTER
-// ===================================
-
-registerForm.addEventListener("submit", async (event) => {
-
-  event.preventDefault();
-
-  if (!supabaseClient) return;
-
-  const username =
-    document.getElementById("registerUsername").value.trim();
-
-  const email =
-    document.getElementById("registerEmail").value.trim();
-
-  const password =
-    document.getElementById("registerPassword").value;
-
-  if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
-
-    authMessage.textContent =
-      "Use 3–20 characters: letters, numbers or underscores.";
-
-    return;
-
-  }
-
-  authMessage.textContent = "Creating your account...";
-
-  const { data, error } = await supabaseClient.auth.signUp({
-
-    email,
-    password,
-
-    options: {
-      data: { username }
-    }
-
-  });
-
-  if (error) {
-
-    authMessage.textContent = error.message;
-
-  } else if (data.session) {
-
-    authMessage.textContent = "Account created! You can now play.";
-    setSignedIn(data.user);
-
-  } else {
-
-    authMessage.textContent =
-      "Account created. Check your email for the confirmation link, then return here and log in.";
-
-    showAuthMode("login");
-
-    authMessage.textContent =
-      "Check your email to confirm your account, then log in.";
-
-  }
-
-});
-
-// ===================================
-// LOG OUT
-// ===================================
-
-document.getElementById("logoutBtn").addEventListener("click", async () => {
-
-  if (supabaseClient) {
-    await supabaseClient.auth.signOut();
-  }
-
-  setSignedIn(null);
-  showAuthMode("login");
-
-});
-
-// ===================================
-// GLOBAL LEADERBOARD
-// ===================================
-
-async function loadLeaderboard() {
-
-  if (!supabaseClient || !currentUser) return;
-
-  leaderboardContent.textContent = "Loading leaderboard...";
-
-  const { data, error } = await supabaseClient
-    .from("leaderboard")
-    .select("username,total_points,best_score,games_played")
-    .order("total_points", { ascending: false })
-    .order("best_score", { ascending: false })
-    .limit(10);
-
-  if (error) {
-
-    leaderboardContent.textContent =
-      "Could not load leaderboard: " + error.message;
-
-    return;
-
-  }
-
-  if (!data || data.length === 0) {
-
-    leaderboardContent.textContent =
-      "No scores yet. Be the first to play!";
-
-    return;
-
-  }
-
-  const table = document.createElement("table");
-  const head = document.createElement("thead");
-
-  head.innerHTML =
-    "<tr><th>#</th><th>Player</th><th>Points</th><th>Best</th></tr>";
-
-  table.appendChild(head);
-
-  const body = document.createElement("tbody");
-
-  data.forEach((player, index) => {
-
-    const row = document.createElement("tr");
-
-    [
-      String(index + 1),
-      player.username,
-      String(player.total_points),
-      String(player.best_score)
-    ].forEach(value => {
-
-      const cell = document.createElement("td");
-      cell.textContent = value;
-      row.appendChild(cell);
-
-    });
-
-    body.appendChild(row);
-
-  });
-
-  table.appendChild(body);
-
-  leaderboardContent.replaceChildren(table);
-
-}
-
-// ===================================
-// SUBMIT FINAL SCORE
-// ===================================
-
-async function submitFinalScore(points) {
-
-  if (!supabaseClient || !currentUser || scoreWasSubmitted) return;
-
-  scoreWasSubmitted = true;
-
-  const { error } = await supabaseClient.rpc("submit_score", {
-    p_points: points
-  });
-
-  if (error) {
-
-    document.getElementById("resultMessage").textContent +=
-      " Your score was not saved: " + error.message;
-
-  } else {
-
-    document.getElementById("resultMessage").textContent +=
-      " Your score was added to the leaderboard!";
-
-    await loadLeaderboard();
-
-  }
-
-}
-
-// ===================================
-// INITIALIZE SUPABASE
-// ===================================
-
-(async function initializeSupabase() {
-
-  if (
-    SUPABASE_URL.includes("fgkvolkafpnjcrwdmesg") ||
-    SUPABASE_PUBLISHABLE_KEY.includes("sb_publishable_M7HFSVMU-3aLPRioNfSCoA_DFb7lO2Q")
-  ) {
-
-    authMessage.textContent =
-      "Supabase setup needed: add your Project URL and Publishable key in index.html.";
-
-    return;
-
-  }
-
-  if (!window.supabase || !window.supabase.createClient) {
-
-    authMessage.textContent =
-      "Could not load Supabase. Refresh the page and try again.";
-
-    return;
-
-  }
-
-  supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-  );
-
-  const {
-    data: { session }
-  } = await supabaseClient.auth.getSession();
-
-  setSignedIn(session ? session.user : null);
-
-  supabaseClient.auth.onAuthStateChange((_event, sessionNow) => {
-
-    setSignedIn(sessionNow ? sessionNow.user : null);
-
-  });
-
-})();
+initializeSupabase();
 
 </script>
 
