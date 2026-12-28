@@ -5,10 +5,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chess Hidden Gambit | Guess the Opening</title>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
@@ -37,10 +40,12 @@ nav a {
     margin-left: 20px;
 }
 
-nav a:hover { color: #60a5fa; }
+nav a:hover {
+    color: #60a5fa;
+}
 
 main {
-    max-width: 1100px;
+    max-width: 1150px;
     margin: 45px auto;
     padding: 0 20px;
 }
@@ -55,7 +60,9 @@ main {
     margin-bottom: 10px;
 }
 
-.heading p { color: #94a3b8; }
+.heading p {
+    color: #94a3b8;
+}
 
 .game-info {
     display: flex;
@@ -66,11 +73,9 @@ main {
     gap: 10px;
 }
 
-.panel {
-    background: #151e2c;
-    border: 1px solid #29374a;
-    border-radius: 14px;
-    padding: 22px;
+.score {
+    color: #60a5fa;
+    font-weight: bold;
 }
 
 .game-layout {
@@ -80,35 +85,59 @@ main {
     align-items: start;
 }
 
+.panel {
+    background: #151e2c;
+    border: 1px solid #29374a;
+    border-radius: 14px;
+    padding: 22px;
+}
+
 .board {
     width: 100%;
-    max-width: 560px;
+    max-width: 580px;
     aspect-ratio: 1;
     margin: auto;
     display: grid;
     grid-template-columns: repeat(8, 1fr);
-    border: 5px solid #273449;
+    border: 5px solid #263449;
     border-radius: 5px;
     overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
 }
 
 .square {
+    position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: clamp(24px, 5vw, 48px);
-    cursor: default;
-    user-select: none;
+    aspect-ratio: 1;
+    overflow: hidden;
 }
 
-.light { background: #e8dfc7; }
-.dark { background: #77966d; }
+.light {
+    background: #eeeed2;
+}
+
+.dark {
+    background: #769656;
+}
+
+.piece {
+    width: 91%;
+    height: 91%;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.22));
+    z-index: 2;
+}
 
 .controls {
     display: flex;
     justify-content: center;
     gap: 10px;
     margin-top: 18px;
+    flex-wrap: wrap;
 }
 
 button {
@@ -137,7 +166,7 @@ button:disabled {
     border-radius: 9px;
     padding: 13px;
     min-height: 65px;
-    max-height: 130px;
+    max-height: 140px;
     overflow-y: auto;
     color: #cbd5e1;
     line-height: 2;
@@ -150,12 +179,24 @@ button:disabled {
     cursor: pointer;
 }
 
-.move:hover { background: #34445a; }
-.move.active { background: #2563eb; color: white; }
+.move:hover {
+    background: #34445a;
+}
 
-.side-panel h2 { margin-top: 0; }
+.move.active {
+    background: #2563eb;
+    color: white;
+}
 
-.muted { color: #94a3b8; font-size: 14px; }
+.side-panel h2 {
+    margin-top: 0;
+}
+
+.muted {
+    color: #94a3b8;
+    font-size: 14px;
+    line-height: 1.5;
+}
 
 .answers {
     display: grid;
@@ -213,11 +254,21 @@ button:disabled {
     font-weight: bold;
 }
 
-.primary:hover { background: #1d4ed8; }
+.primary:hover {
+    background: #1d4ed8;
+}
 
-.score {
+#results {
+    display: none;
+    text-align: center;
+    padding: 45px 20px;
+}
+
+.final-score {
+    font-size: 52px;
     color: #60a5fa;
     font-weight: bold;
+    margin: 20px 0;
 }
 
 footer {
@@ -229,11 +280,30 @@ footer {
 }
 
 @media(max-width: 750px) {
-    .game-layout { grid-template-columns: 1fr; }
-    header { padding: 18px 5%; }
-    nav a { margin-left: 10px; font-size: 13px; }
-    .heading h1 { font-size: 30px; }
-    main { margin-top: 30px; }
+    .game-layout {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 18px 5%;
+    }
+
+    nav a {
+        margin-left: 10px;
+        font-size: 13px;
+    }
+
+    .heading h1 {
+        font-size: 30px;
+    }
+
+    main {
+        margin-top: 30px;
+    }
+
+    .panel {
+        padding: 14px;
+    }
 }
 </style>
 </head>
@@ -260,7 +330,7 @@ footer {
         <span class="score" id="score">Score: 0 / 5</span>
     </div>
 
-    <div class="game-layout">
+    <div class="game-layout" id="gameLayout">
 
         <section class="panel">
             <div class="board" id="board"></div>
@@ -272,9 +342,8 @@ footer {
                 <button id="endBtn" title="Go to end">▶|</button>
             </div>
 
-            <div class="moves" id="moves">
-                Moves will appear here.
-            </div>
+            <div class="moves" id="moves"></div>
+
             <p class="muted" style="text-align:center">
                 Click any move to jump to that position.
             </p>
@@ -282,6 +351,7 @@ footer {
 
         <section class="panel side-panel">
             <h2>Which opening is this?</h2>
+
             <p class="muted">
                 Look at the moves and choose the correct opening.
             </p>
@@ -290,13 +360,30 @@ footer {
 
             <div id="feedback"></div>
 
-            <button class="primary" id="submitBtn">Submit Answer</button>
+            <button class="primary" id="submitBtn">
+                Submit Answer
+            </button>
+
             <button class="primary" id="nextRoundBtn" style="display:none">
                 Next Challenge →
             </button>
         </section>
 
     </div>
+
+    <section class="panel" id="results">
+        <h2>Challenge Completed!</h2>
+        <p class="muted">Here is your final score.</p>
+
+        <div class="final-score" id="finalScore">0 / 5</div>
+
+        <p id="resultMessage"></p>
+
+        <button class="primary" id="restartBtn">
+            Play Again
+        </button>
+    </section>
+
 </main>
 
 <footer>
@@ -304,50 +391,86 @@ footer {
 </footer>
 
 <script>
+
+// ===================================
+// CHALLENGES
+// ===================================
+
 const challenges = [
     {
         name: "Italian Game",
         moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5"],
-        options: ["Italian Game", "Ruy Lopez", "Scotch Game", "Petrov Defense"]
+        options: [
+            "Italian Game",
+            "Ruy Lopez",
+            "Scotch Game",
+            "Petrov Defense"
+        ]
     },
     {
         name: "Ruy Lopez",
         moves: ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Ba4", "Nf6"],
-        options: ["Italian Game", "Ruy Lopez", "Four Knights Game", "Scotch Game"]
+        options: [
+            "Italian Game",
+            "Ruy Lopez",
+            "Four Knights Game",
+            "Scotch Game"
+        ]
     },
     {
         name: "Sicilian Defense",
         moves: ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3"],
-        options: ["Sicilian Defense", "French Defense", "Caro-Kann Defense", "Pirc Defense"]
+        options: [
+            "Sicilian Defense",
+            "French Defense",
+            "Caro-Kann Defense",
+            "Pirc Defense"
+        ]
     },
     {
         name: "French Defense",
         moves: ["e4", "e6", "d4", "d5", "Nc3", "Nf6"],
-        options: ["French Defense", "Caro-Kann Defense", "Scandinavian Defense", "Sicilian Defense"]
+        options: [
+            "French Defense",
+            "Caro-Kann Defense",
+            "Scandinavian Defense",
+            "Sicilian Defense"
+        ]
     },
     {
         name: "Queen's Gambit",
         moves: ["d4", "d5", "c4", "e6", "Nc3", "Nf6"],
-        options: ["Queen's Gambit", "London System", "Colle System", "Slav Defense"]
+        options: [
+            "Queen's Gambit",
+            "London System",
+            "Colle System",
+            "Slav Defense"
+        ]
     }
 ];
 
-const pieces = {
-    wk: "♔", wq: "♕", wr: "♖", wb: "♗", wn: "♘", wp: "♙",
-    bk: "♚", bq: "♛", br: "♜", bb: "♝", bn: "♞", bp: "♟"
-};
+// ===================================
+// GAME VARIABLES
+// ===================================
 
 let roundIndex = 0;
 let score = 0;
 let currentMove = 0;
 let selectedAnswer = null;
 let answered = false;
+
 let currentGame;
 
 const boardElement = document.getElementById("board");
 const movesElement = document.getElementById("moves");
 
+
+// ===================================
+// LOAD CHALLENGE
+// ===================================
+
 function loadChallenge() {
+
     const challenge = challenges[roundIndex];
 
     currentGame = new Chess();
@@ -358,23 +481,27 @@ function loadChallenge() {
     document.getElementById("round").textContent =
         `Challenge ${roundIndex + 1} / ${challenges.length}`;
 
-    document.getElementById("score").textContent = `Score: ${score} / 5`;
+    document.getElementById("score").textContent =
+        `Score: ${score} / ${challenges.length}`;
 
     document.getElementById("feedback").style.display = "none";
-    document.getElementById("feedback").className = "";
 
     document.getElementById("submitBtn").style.display = "block";
     document.getElementById("nextRoundBtn").style.display = "none";
 
     const answersElement = document.getElementById("answers");
+
     answersElement.innerHTML = "";
 
     challenge.options.forEach(option => {
+
         const button = document.createElement("button");
+
         button.className = "answer";
         button.textContent = option;
 
         button.addEventListener("click", () => {
+
             if (answered) return;
 
             selectedAnswer = option;
@@ -384,75 +511,136 @@ function loadChallenge() {
             });
 
             button.classList.add("selected");
+
         });
 
         answersElement.appendChild(button);
+
     });
 
     render();
+
 }
 
+
+// ===================================
+// GET POSITION AT A PARTICULAR MOVE
+// ===================================
+
 function getPosition(moveNumber) {
+
     const game = new Chess();
 
+    const moves = challenges[roundIndex].moves;
+
     for (let i = 0; i < moveNumber; i++) {
-        const result = game.move(challenges[roundIndex].moves[i]);
+
+        const result = game.move(moves[i]);
 
         if (!result) {
-            throw new Error("Invalid chess move: " + challenges[roundIndex].moves[i]);
+            throw new Error("Invalid chess move: " + moves[i]);
         }
+
     }
 
     return game;
+
 }
 
+
+// ===================================
+// RENDER BOARD
+// ===================================
+
 function render() {
+
     const game = getPosition(currentMove);
     const position = game.board();
 
     boardElement.innerHTML = "";
 
     position.forEach((row, rowIndex) => {
+
         row.forEach((piece, colIndex) => {
+
             const square = document.createElement("div");
+
+            // Correct chessboard colors:
+            // a8 is dark, h1 is light.
+
             square.className =
-                "square " + ((rowIndex + colIndex) % 2 === 0 ? "light" : "dark");
+                "square " +
+                ((rowIndex + colIndex) % 2 === 0 ? "dark" : "light");
 
             if (piece) {
-                square.textContent = pieces[piece.color + piece.type];
+
+                const img = document.createElement("img");
+
+                img.className = "piece";
+
+                // Uses your uploaded SVG files.
+
+                img.src = "pieces/" + piece.color + piece.type + ".svg";
+
+                img.alt = piece.color === "w"
+                    ? "White chess piece"
+                    : "Black chess piece";
+
+                square.appendChild(img);
+
+                img.onerror = () => {
+                    console.error("Could not load chess piece:", img.src);
+                };
+
             }
 
             boardElement.appendChild(square);
+
         });
+
     });
 
     renderMoves();
 
-    document.getElementById("prevBtn").disabled = currentMove === 0;
-    document.getElementById("startBtn").disabled = currentMove === 0;
+    document.getElementById("prevBtn").disabled =
+        currentMove === 0;
+
+    document.getElementById("startBtn").disabled =
+        currentMove === 0;
+
     document.getElementById("nextBtn").disabled =
         currentMove === challenges[roundIndex].moves.length;
+
     document.getElementById("endBtn").disabled =
         currentMove === challenges[roundIndex].moves.length;
+
 }
 
+
+// ===================================
+// RENDER MOVE LIST
+// ===================================
+
 function renderMoves() {
+
     const moves = challenges[roundIndex].moves;
+
     movesElement.innerHTML = "";
 
-    if (moves.length === 0) {
-        movesElement.textContent = "No moves yet.";
-        return;
-    }
-
     moves.forEach((move, index) => {
+
         if (index % 2 === 0) {
+
             const number = document.createElement("strong");
+
             number.textContent = (Math.floor(index / 2) + 1) + ". ";
+
             movesElement.appendChild(number);
+
         }
 
         const moveButton = document.createElement("span");
+
         moveButton.className = "move";
         moveButton.textContent = move;
 
@@ -461,177 +649,209 @@ function renderMoves() {
         }
 
         moveButton.addEventListener("click", () => {
+
             currentMove = index + 1;
+
             render();
+
         });
 
         movesElement.appendChild(moveButton);
+
         movesElement.appendChild(document.createTextNode(" "));
+
     });
+
 }
 
+
+// ===================================
+// BOARD NAVIGATION
+// ===================================
+
 document.getElementById("startBtn").addEventListener("click", () => {
+
     currentMove = 0;
     render();
+
 });
 
 document.getElementById("prevBtn").addEventListener("click", () => {
+
     if (currentMove > 0) {
         currentMove--;
         render();
     }
+
 });
 
 document.getElementById("nextBtn").addEventListener("click", () => {
+
     if (currentMove < challenges[roundIndex].moves.length) {
         currentMove++;
         render();
     }
+
 });
 
 document.getElementById("endBtn").addEventListener("click", () => {
+
     currentMove = challenges[roundIndex].moves.length;
     render();
+
 });
 
+
+// ===================================
+// SUBMIT ANSWER
+// ===================================
+
 document.getElementById("submitBtn").addEventListener("click", () => {
+
     if (answered) return;
 
     if (!selectedAnswer) {
+
         alert("Please select an answer first!");
+
         return;
+
     }
 
     answered = true;
 
     const correctAnswer = challenges[roundIndex].name;
+
     const isCorrect = selectedAnswer === correctAnswer;
 
-    if (isCorrect) score++;
+    if (isCorrect) {
+        score++;
+    }
 
     document.querySelectorAll(".answer").forEach(button => {
+
         if (button.textContent === correctAnswer) {
+
             button.classList.add("correct");
-        } else if (button.textContent === selectedAnswer && !isCorrect) {
+
+        } else if (
+            button.textContent === selectedAnswer && !isCorrect
+        ) {
+
             button.classList.add("wrong");
+
         }
+
     });
 
     const feedback = document.getElementById("feedback");
+
     feedback.style.display = "block";
+
     feedback.className = isCorrect ? "success" : "error";
 
     feedback.textContent = isCorrect
         ? "Correct! The opening is " + correctAnswer + "."
         : "Not quite! The correct answer is " + correctAnswer + ".";
 
-    document.getElementById("score").textContent = `Score: ${score} / 5`;
+    document.getElementById("score").textContent =
+        `Score: ${score} / ${challenges.length}`;
+
     document.getElementById("submitBtn").style.display = "none";
 
     const nextButton = document.getElementById("nextRoundBtn");
+
     nextButton.style.display = "block";
 
     nextButton.textContent =
-        roundIndex === challenges.length - 1 ? "See Final Score" : "Next Challenge →";
+        roundIndex === challenges.length - 1
+        ? "See Final Score"
+        : "Next Challenge →";
+
 });
+
+
+// ===================================
+// NEXT CHALLENGE
+// ===================================
 
 document.getElementById("nextRoundBtn").addEventListener("click", () => {
+
     if (roundIndex < challenges.length - 1) {
+
         roundIndex++;
+
         loadChallenge();
+
     } else {
+
         showResults();
+
     }
+
 });
 
+
+// ===================================
+// FINAL RESULTS
+// ===================================
+
 function showResults() {
-    document.querySelector(".game-layout").innerHTML = `
-        <section class="panel" style="grid-column:1/-1;text-align:center;padding:45px">
-            <h2>Challenge Completed!</h2>
-            <p style="font-size:42px;color:#60a5fa;font-weight:bold">
-                ${score} / 5
-            </p>
-            <p class="muted">You completed all five opening challenges.</p>
-            <button class="primary" onclick="restartGame()">Play Again</button>
-        </section>
-    `;
+
+    document.getElementById("gameLayout").style.display = "none";
+
+    document.getElementById("results").style.display = "block";
 
     document.getElementById("round").textContent = "Completed";
-    document.getElementById("score").textContent = `Final score: ${score} / 5`;
+
+    document.getElementById("score").textContent =
+        `Final score: ${score} / ${challenges.length}`;
+
+    document.getElementById("finalScore").textContent =
+        `${score} / ${challenges.length}`;
+
+    let message;
+
+    if (score === 5) {
+        message = "Perfect score! You know your chess openings!";
+    } else if (score >= 3) {
+        message = "Great work! Keep improving your opening knowledge.";
+    } else {
+        message = "Good attempt! Practice makes perfect.";
+    }
+
+    document.getElementById("resultMessage").textContent = message;
+
 }
 
-function restartGame() {
+
+// ===================================
+// RESTART GAME
+// ===================================
+
+document.getElementById("restartBtn").addEventListener("click", () => {
+
     roundIndex = 0;
     score = 0;
+    currentMove = 0;
+    selectedAnswer = null;
+    answered = false;
 
-    document.querySelector(".game-layout").innerHTML = `
-        <section class="panel">
-            <div class="board" id="board"></div>
-            <div class="controls">
-                <button id="startBtn">|◀</button>
-                <button id="prevBtn">◀</button>
-                <button id="nextBtn">▶</button>
-                <button id="endBtn">▶|</button>
-            </div>
-            <div class="moves" id="moves"></div>
-            <p class="muted" style="text-align:center">Click any move to jump to that position.</p>
-        </section>
-        <section class="panel side-panel">
-            <h2>Which opening is this?</h2>
-            <p class="muted">Look at the moves and choose the correct opening.</p>
-            <div class="answers" id="answers"></div>
-            <div id="feedback"></div>
-            <button class="primary" id="submitBtn">Submit Answer</button>
-            <button class="primary" id="nextRoundBtn" style="display:none">Next Challenge →</button>
-        </section>
-    `;
+    document.getElementById("gameLayout").style.display = "grid";
 
-    // Reconnect all game controls after rebuilding the game area.
-    connectControls();
+    document.getElementById("results").style.display = "none";
+
     loadChallenge();
-}
 
-function connectControls() {
-    document.getElementById("startBtn").addEventListener("click", () => {
-        currentMove = 0;
-        render();
-    });
+});
 
-    document.getElementById("prevBtn").addEventListener("click", () => {
-        if (currentMove > 0) currentMove--;
-        render();
-    });
 
-    document.getElementById("nextBtn").addEventListener("click", () => {
-        if (currentMove < challenges[roundIndex].moves.length) currentMove++;
-        render();
-    });
-
-    document.getElementById("endBtn").addEventListener("click", () => {
-        currentMove = challenges[roundIndex].moves.length;
-        render();
-    });
-
-    document.getElementById("submitBtn").addEventListener("click", submitAnswer);
-
-    document.getElementById("nextRoundBtn").addEventListener("click", nextRound);
-}
-
-function submitAnswer() {
-    if (answered || !selectedAnswer) return;
-    // The main submit handler is used before the first restart.
-}
-
-function nextRound() {
-    if (roundIndex < challenges.length - 1) {
-        roundIndex++;
-        loadChallenge();
-    } else {
-        showResults();
-    }
-}
+// ===================================
+// START
+// ===================================
 
 loadChallenge();
+
 </script>
 
 </body>
