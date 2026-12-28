@@ -1,10 +1,14 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chess Hidden Gambit</title>
+
+<title>Chess Hidden Gambit | Guess the Elo</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
 <style>
 * {
@@ -19,8 +23,8 @@ body {
 }
 
 header {
-    height: 75px;
-    padding: 0 7%;
+    min-height: 75px;
+    padding: 15px 7%;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -36,7 +40,7 @@ header {
 nav a {
     color: #c9d1d9;
     text-decoration: none;
-    margin-left: 25px;
+    margin-left: 22px;
 }
 
 nav a:hover {
@@ -45,7 +49,7 @@ nav a:hover {
 
 .hero {
     text-align: center;
-    padding: 55px 20px 25px;
+    padding: 40px 15px 20px;
 }
 
 .hero h1 {
@@ -58,8 +62,8 @@ nav a:hover {
 }
 
 .game {
-    max-width: 700px;
-    margin: 20px auto 70px;
+    max-width: 1050px;
+    margin: 20px auto 60px;
     padding: 25px;
     background: #161b22;
     border: 1px solid #30363d;
@@ -71,13 +75,14 @@ nav a:hover {
     justify-content: space-between;
     color: #58a6ff;
     font-weight: bold;
+    font-size: 14px;
 }
 
 .progress {
     height: 7px;
     background: #30363d;
     border-radius: 10px;
-    margin: 20px 0;
+    margin: 18px 0 25px;
     overflow: hidden;
 }
 
@@ -95,42 +100,183 @@ h2 {
 .game-info {
     color: #9da7b3;
     font-size: 14px;
+    line-height: 1.6;
 }
 
-.moves {
+.game-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: 25px;
+    margin-top: 25px;
+    align-items: start;
+}
+
+/* CHESSBOARD */
+
+.board-area {
+    width: 100%;
+    max-width: 550px;
+    margin: auto;
+}
+
+.player {
+    background: #21262d;
+    padding: 12px;
+    border-radius: 7px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #c9d1d9;
+    display: flex;
+    justify-content: space-between;
+}
+
+.board {
+    width: 100%;
+    aspect-ratio: 1;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    border: 3px solid #30363d;
+    overflow: hidden;
+}
+
+.square {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    font-size: clamp(24px, 5.3vw, 55px);
+    user-select: none;
+}
+
+.light {
+    background: #eeeed2;
+}
+
+.dark {
+    background: #769656;
+}
+
+.piece {
+    line-height: 1;
+    cursor: default;
+    font-family: "DejaVu Sans", "Arial Unicode MS", sans-serif;
+}
+
+.white-piece {
+    color: #ffffff;
+    text-shadow:
+        1px 1px 2px #222,
+        -1px -1px 2px #222,
+        1px -1px 2px #222,
+        -1px 1px 2px #222;
+}
+
+.black-piece {
+    color: #171717;
+    text-shadow: 0 1px 1px #999;
+}
+
+.square.last-move {
+    box-shadow: inset 0 0 0 100px rgba(255, 220, 0, .28);
+}
+
+.board-controls {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.control-btn {
+    background: #30363d;
+    border: 1px solid #444c56;
+    color: white;
+    padding: 12px 5px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.control-btn:hover:not(:disabled) {
+    background: #394b60;
+}
+
+.control-btn:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+.position-label {
+    text-align: center;
+    color: #9da7b3;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+/* MOVE LIST */
+
+.moves-panel {
     background: #0d1117;
     border: 1px solid #30363d;
     border-radius: 10px;
-    padding: 20px;
-    margin: 25px 0;
+    padding: 16px;
 }
 
 .moves-title {
     color: #58a6ff;
-    font-size: 13px;
     font-weight: bold;
-    margin-bottom: 15px;
+    font-size: 13px;
+    margin-bottom: 12px;
 }
 
 .move-list {
     display: grid;
     grid-template-columns: 35px 1fr 1fr;
-    gap: 12px 10px;
-    line-height: 1.4;
+    gap: 7px 5px;
+    max-height: 270px;
+    overflow-y: auto;
+    font-size: 14px;
 }
 
 .move-number {
     color: #777;
+    padding: 7px 2px;
 }
 
-.move {
+.move-item {
+    padding: 7px 8px;
+    border-radius: 5px;
+    color: #c9d1d9;
+    cursor: pointer;
+    text-align: center;
     font-family: monospace;
-    font-size: 15px;
 }
+
+.move-item:hover {
+    background: #30363d;
+}
+
+.move-item.active {
+    background: #23466c;
+    color: white;
+}
+
+.current-position {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 7px;
+    background: #161b22;
+    color: #9da7b3;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* GUESS */
 
 .question {
-    margin: 25px 0 15px;
-    font-size: 18px;
+    margin: 28px 0 15px;
+    font-size: 19px;
     font-weight: bold;
 }
 
@@ -158,7 +304,7 @@ h2 {
 
 .answer:disabled {
     cursor: default;
-    opacity: .8;
+    opacity: .9;
 }
 
 .answer.correct {
@@ -173,7 +319,7 @@ h2 {
 
 .feedback {
     display: none;
-    margin-top: 20px;
+    margin-top: 18px;
     padding: 16px;
     background: #21262d;
     border-radius: 9px;
@@ -204,7 +350,7 @@ h2 {
 }
 
 .result h2 {
-    font-size: 35px;
+    font-size: 32px;
 }
 
 .result-score {
@@ -221,9 +367,9 @@ footer {
     color: #777;
 }
 
-@media(max-width:600px) {
+@media(max-width:750px) {
     header {
-        padding: 0 15px;
+        padding: 15px;
     }
 
     .logo {
@@ -235,8 +381,8 @@ footer {
         font-size: 13px;
     }
 
-    .hero h1 {
-        font-size: 29px;
+    .game-layout {
+        grid-template-columns: 1fr;
     }
 
     .game {
@@ -244,27 +390,37 @@ footer {
         padding: 17px;
     }
 
-    .answer {
-        padding: 13px 5px;
-        font-size: 15px;
+    .hero h1 {
+        font-size: 30px;
+    }
+
+    .square {
+        font-size: clamp(25px, 9vw, 48px);
     }
 }
+
 </style>
 </head>
 
 <body>
 
 <header>
+
     <div class="logo">♟ Chess Hidden Gambit</div>
+
     <nav>
         <a href="#">Home</a>
         <a href="#game">Play</a>
     </nav>
+
 </header>
 
 <section class="hero">
+
     <h1>Guess the Elo</h1>
-    <p>Can you recognize a player's chess level?</p>
+
+    <p>Watch the game. Study the moves. Guess the rating.</p>
+
 </section>
 
 <main class="game" id="game">
@@ -278,35 +434,103 @@ footer {
         <div class="progress-bar" id="progress"></div>
     </div>
 
-    <h2>Guess the player's rating!</h2>
+    <h2>Guess the players' rating!</h2>
+
     <p class="game-info">
-        Study the moves and estimate the average rating
-        of the players in this demo game.
+        Review the complete game using the chessboard and
+        move controls. Then guess the approximate rating
+        of the players.
     </p>
 
-    <div class="moves">
-        <div class="moves-title">GAME MOVES</div>
-        <div class="move-list" id="moves"></div>
+    <div class="game-layout">
+
+        <section class="board-area">
+
+            <div class="player">
+                <span>♟ Black player</span>
+                <span>?</span>
+            </div>
+
+            <div class="board" id="board"></div>
+
+            <div class="player" style="margin-top:10px;margin-bottom:0">
+                <span>♙ White player</span>
+                <span>?</span>
+            </div>
+
+            <div class="board-controls">
+
+                <button class="control-btn"
+                        onclick="goToStart()"
+                        title="Go to start">|◀</button>
+
+                <button class="control-btn"
+                        id="prevBtn"
+                        onclick="previousMove()"
+                        title="Previous move">◀</button>
+
+                <button class="control-btn"
+                        id="nextBtn"
+                        onclick="nextMove()"
+                        title="Next move">▶</button>
+
+                <button class="control-btn"
+                        onclick="goToEnd()"
+                        title="Go to end">▶|</button>
+
+            </div>
+
+            <div class="position-label" id="positionLabel">
+                Starting position
+            </div>
+
+        </section>
+
+        <section class="moves-panel">
+
+            <div class="moves-title">
+                GAME MOVES · CLICK TO EXPLORE
+            </div>
+
+            <div class="move-list" id="moves"></div>
+
+            <div class="current-position" id="currentPosition">
+                Game starting position.
+            </div>
+
+        </section>
+
     </div>
 
-    <div class="question">What is your Elo guess?</div>
+    <div class="question">
+        What is the approximate average Elo?
+    </div>
 
     <div class="answers" id="answers"></div>
 
     <div class="feedback" id="feedback"></div>
 
-    <button class="next" id="next" onclick="nextRound()">
+    <button class="next" id="next"
+            onclick="nextRound()">
         Next Round →
     </button>
 
     <div class="result" id="result">
+
         <h2>Challenge completed!</h2>
-        <div class="result-score" id="finalScore">0 / 5</div>
+
+        <div class="result-score" id="finalScore">
+            0 / 5
+        </div>
+
         <p id="message"></p>
-        <button class="next" style="display:block"
+
+        <button class="next"
+                style="display:block"
                 onclick="restartGame()">
             Play Again
         </button>
+
     </div>
 
 </main>
@@ -316,6 +540,13 @@ footer {
 </footer>
 
 <script>
+
+// =====================================
+// GAME DATABASE
+// =====================================
+
+// These are demonstration games and illustrative
+// ratings, not verified historical player ratings.
 
 const games = [
 
@@ -337,7 +568,7 @@ const games = [
         "Bh4","b6"
     ],
     rating: 900,
-    explanation: "This example shows more structured opening development and familiar positional ideas."
+    explanation: "This example shows structured opening development and familiar positional ideas."
 },
 
 {
@@ -377,62 +608,338 @@ const games = [
 
 const options = [600, 900, 1200, 1500];
 
+// =====================================
+// GAME VARIABLES
+// =====================================
+
 let current = 0;
 let score = 0;
 let answered = false;
+let currentPly = 0;
+
+let chess = null;
+let sanMoves = [];
+
+const pieceSymbols = {
+    wk: "♔",
+    wq: "♕",
+    wr: "♖",
+    wb: "♗",
+    wn: "♘",
+    wp: "♙",
+    bk: "♚",
+    bq: "♛",
+    br: "♜",
+    bb: "♝",
+    bn: "♞",
+    bp: "♟"
+};
+
+// =====================================
+// PREPARE THE CURRENT GAME
+// =====================================
+
+function prepareGame() {
+
+    chess = new Chess();
+    sanMoves = [];
+
+    games[current].moves.forEach(move => {
+
+        const result = chess.move(move);
+
+        if (!result) {
+            throw new Error("Invalid chess move: " + move);
+        }
+
+        sanMoves.push(result.san);
+
+    });
+
+    chess.reset();
+    currentPly = 0;
+
+}
+
+// =====================================
+// DISPLAY CHESSBOARD
+// =====================================
+
+function renderBoard() {
+
+    const boardElement = document.getElementById("board");
+
+    boardElement.innerHTML = "";
+
+    const position = chess.board();
+
+    for (let row = 0; row < 8; row++) {
+
+        for (let col = 0; col < 8; col++) {
+
+            const square = document.createElement("div");
+
+            square.className =
+                "square " +
+                ((row + col) % 2 === 0 ? "light" : "dark");
+
+            const piece = position[row][col];
+
+            if (piece) {
+
+                const symbolKey =
+                    piece.color + piece.type;
+
+                const pieceElement =
+                    document.createElement("span");
+
+                pieceElement.className =
+                    "piece " +
+                    (piece.color === "w"
+                        ? "white-piece"
+                        : "black-piece");
+
+                pieceElement.textContent =
+                    pieceSymbols[symbolKey];
+
+                square.appendChild(pieceElement);
+
+            }
+
+            // Add coordinates to the board.
+
+            if (col === 0) {
+
+                const rank = document.createElement("span");
+
+                rank.textContent = 8 - row;
+
+                rank.style.position = "absolute";
+                rank.style.top = "2px";
+                rank.style.left = "3px";
+                rank.style.fontSize = "10px";
+                rank.style.opacity = ".7";
+                rank.style.color =
+                    (row + col) % 2 === 0 ? "#769656" : "#eeeed2";
+
+                square.appendChild(rank);
+
+            }
+
+            if (row === 7) {
+
+                const file = document.createElement("span");
+
+                file.textContent = "abcdefgh"[col];
+
+                file.style.position = "absolute";
+                file.style.bottom = "1px";
+                file.style.right = "3px";
+                file.style.fontSize = "10px";
+                file.style.opacity = ".7";
+                file.style.color =
+                    (row + col) % 2 === 0 ? "#769656" : "#eeeed2";
+
+                square.appendChild(file);
+
+            }
+
+            boardElement.appendChild(square);
+
+        }
+
+    }
+
+}
+
+// =====================================
+// NAVIGATE THROUGH MOVES
+// =====================================
+
+function setPosition(ply) {
+
+    currentPly = Math.max(
+        0,
+        Math.min(ply, sanMoves.length)
+    );
+
+    chess.reset();
+
+    for (let i = 0; i < currentPly; i++) {
+
+        chess.move(sanMoves[i]);
+
+    }
+
+    renderBoard();
+    renderMoves();
+    updateControls();
+
+    const label = document.getElementById("positionLabel");
+
+    if (currentPly === 0) {
+
+        label.textContent = "Starting position";
+
+    } else {
+
+        label.textContent =
+            "Move " + Math.ceil(currentPly / 2) +
+            (currentPly % 2 === 1 ? " · White" : " · Black");
+
+    }
+
+    const positionText =
+        document.getElementById("currentPosition");
+
+    if (currentPly === 0) {
+
+        positionText.textContent =
+            "Game starting position.";
+
+    } else {
+
+        positionText.textContent =
+            "Last move: " + sanMoves[currentPly - 1] +
+            ". Position after " + currentPly + " plies.";
+
+    }
+
+}
+
+function goToStart() {
+    setPosition(0);
+}
+
+function goToEnd() {
+    setPosition(sanMoves.length);
+}
+
+function previousMove() {
+
+    if (currentPly > 0) {
+        setPosition(currentPly - 1);
+    }
+
+}
+
+function nextMove() {
+
+    if (currentPly < sanMoves.length) {
+        setPosition(currentPly + 1);
+    }
+
+}
+
+function updateControls() {
+
+    document.getElementById("prevBtn").disabled =
+        currentPly === 0;
+
+    document.getElementById("nextBtn").disabled =
+        currentPly === sanMoves.length;
+
+}
+
+// =====================================
+// DISPLAY CLICKABLE MOVE LIST
+// =====================================
+
+function renderMoves() {
+
+    const container =
+        document.getElementById("moves");
+
+    container.innerHTML = "";
+
+    for (let i = 0; i < sanMoves.length; i += 2) {
+
+        const number = document.createElement("span");
+
+        number.className = "move-number";
+        number.textContent = (i / 2 + 1) + ".";
+
+        const white = document.createElement("span");
+
+        white.className =
+            "move-item" +
+            (currentPly === i + 1 ? " active" : "");
+
+        white.textContent = sanMoves[i];
+
+        white.onclick = () => setPosition(i + 1);
+
+        const black = document.createElement("span");
+
+        black.className =
+            "move-item" +
+            (currentPly === i + 2 ? " active" : "");
+
+        black.textContent = sanMoves[i + 1] || "";
+
+        black.onclick = () => setPosition(i + 2);
+
+        container.append(number, white, black);
+
+    }
+
+}
+
+// =====================================
+// DISPLAY QUESTION
+// =====================================
 
 function showGame() {
 
     answered = false;
 
-    const game = games[current];
+    prepareGame();
 
     document.getElementById("round").textContent =
-        `ROUND ${current + 1} / ${games.length}`;
+        "ROUND " + (current + 1) + " / " + games.length;
 
     document.getElementById("progress").style.width =
-        `${(current / games.length) * 100}%`;
+        (current / games.length * 100) + "%";
 
-    const moveBox = document.getElementById("moves");
-    moveBox.innerHTML = "";
+    document.getElementById("answers").style.display = "grid";
 
-    for (let i = 0; i < game.moves.length; i += 2) {
+    document.querySelector(".question").style.display = "block";
 
-        const number = document.createElement("span");
-        number.className = "move-number";
-        number.textContent = `${i / 2 + 1}.`;
+    document.querySelector(".game-layout").style.display = "grid";
 
-        const white = document.createElement("span");
-        white.className = "move";
-        white.textContent = game.moves[i] || "";
+    document.getElementById("feedback").style.display = "none";
 
-        const black = document.createElement("span");
-        black.className = "move";
-        black.textContent = game.moves[i + 1] || "";
+    document.getElementById("next").style.display = "none";
 
-        moveBox.append(number, white, black);
-    }
+    document.getElementById("result").style.display = "none";
 
-    const answerBox = document.getElementById("answers");
+    const answerBox =
+        document.getElementById("answers");
+
     answerBox.innerHTML = "";
 
     options.forEach(value => {
 
         const button = document.createElement("button");
-        button.className = "answer";
-        button.textContent = `${value} Elo`;
 
-        button.onclick = () => checkAnswer(value, button);
+        button.className = "answer";
+
+        button.textContent = value + " Elo";
+
+        button.onclick = () =>
+            checkAnswer(value, button);
 
         answerBox.appendChild(button);
+
     });
 
-    document.getElementById("feedback").style.display = "none";
-    document.getElementById("next").style.display = "none";
-    document.getElementById("result").style.display = "none";
-    document.getElementById("answers").style.display = "grid";
-    document.querySelector(".question").style.display = "block";
+    setPosition(0);
+
 }
+
+// =====================================
+// CHECK ANSWER
+// =====================================
 
 function checkAnswer(value, button) {
 
@@ -441,44 +948,61 @@ function checkAnswer(value, button) {
     answered = true;
 
     const game = games[current];
-    const buttons = document.querySelectorAll(".answer");
+
+    const buttons =
+        document.querySelectorAll(".answer");
 
     buttons.forEach(b => {
+
         b.disabled = true;
 
         if (parseInt(b.textContent) === game.rating) {
+
             b.classList.add("correct");
+
         }
+
     });
 
-    const feedback = document.getElementById("feedback");
+    const feedback =
+        document.getElementById("feedback");
 
     if (value === game.rating) {
 
         score++;
+
         feedback.innerHTML =
-            `<strong style="color:#3fb950">Correct! +1 point</strong><br>
-            Demo rating: ${game.rating} Elo.<br>${game.explanation}`;
+            '<strong style="color:#3fb950">Correct! +1 point</strong><br>' +
+            "Illustrative rating: " + game.rating + " Elo.<br>" +
+            game.explanation;
 
     } else {
 
         button.classList.add("wrong");
 
         feedback.innerHTML =
-            `<strong style="color:#f85149">Not quite!</strong><br>
-            The illustrative answer is ${game.rating} Elo.<br>
-            ${game.explanation}`;
+            '<strong style="color:#f85149">Not quite!</strong><br>' +
+            "Illustrative answer: " + game.rating + " Elo.<br>" +
+            game.explanation;
+
     }
 
     feedback.style.display = "block";
 
     const next = document.getElementById("next");
+
     next.style.display = "block";
 
-    next.textContent = current === games.length - 1
+    next.textContent =
+        current === games.length - 1
         ? "See My Results →"
         : "Next Round →";
+
 }
+
+// =====================================
+// NEXT ROUND
+// =====================================
 
 function nextRound() {
 
@@ -487,46 +1011,75 @@ function nextRound() {
     current++;
 
     if (current >= games.length) {
+
         finishGame();
+
     } else {
+
         showGame();
+
     }
+
 }
+
+// =====================================
+// RESULTS
+// =====================================
 
 function finishGame() {
 
     document.getElementById("progress").style.width = "100%";
+
     document.getElementById("answers").style.display = "none";
+
     document.querySelector(".question").style.display = "none";
-    document.querySelector(".moves").style.display = "none";
+
+    document.querySelector(".game-layout").style.display = "none";
+
     document.getElementById("next").style.display = "none";
 
-    const result = document.getElementById("result");
+    const result =
+        document.getElementById("result");
+
     result.style.display = "block";
 
     document.getElementById("finalScore").textContent =
-        `${score} / ${games.length}`;
+        score + " / " + games.length;
 
-    let message = "Keep practising! Every game helps you improve.";
+    let message =
+        "Keep practising! Every game helps you improve.";
 
     if (score === 5) {
+
         message = "Perfect score! Amazing work!";
+
     } else if (score >= 3) {
+
         message = "Great job! You know your chess levels!";
+
     }
 
-    document.getElementById("message").textContent = message;
+    document.getElementById("message").textContent =
+        message;
+
 }
+
+// =====================================
+// RESTART
+// =====================================
 
 function restartGame() {
 
     current = 0;
     score = 0;
 
-    document.querySelector(".moves").style.display = "block";
-
     showGame();
+
 }
+
+// =====================================
+// START
+// =====================================
 
 showGame();
 
