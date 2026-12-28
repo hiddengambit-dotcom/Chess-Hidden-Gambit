@@ -2,80 +2,535 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chess Hidden Gambit</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chess Hidden Gambit</title>
 
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #0d1117;
-            color: white;
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        header {
-            padding: 25px 8%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #30363d;
-        }
+body {
+    margin: 0;
+    background: #0d1117;
+    color: #f0f3f6;
+    font-family: Arial, sans-serif;
+}
 
-        header h2 {
-            color: #58a6ff;
-        }
+header {
+    height: 75px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #30363d;
+}
 
-        .hero {
-            text-align: center;
-            padding: 120px 20px;
-        }
+.logo {
+    color: #58a6ff;
+    font-size: 23px;
+    font-weight: bold;
+}
 
-        .hero h1 {
-            font-size: 55px;
-        }
+nav a {
+    color: #c9d1d9;
+    text-decoration: none;
+    margin-left: 25px;
+}
 
-        .hero p {
-            color: #aaa;
-            font-size: 19px;
-        }
+nav a:hover {
+    color: #58a6ff;
+}
 
-        button {
-            background: #238636;
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-        }
+.hero {
+    text-align: center;
+    padding: 55px 20px 25px;
+}
 
-        footer {
-            text-align: center;
-            padding: 25px;
-            color: #777;
-        }
-    </style>
+.hero h1 {
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+.hero p {
+    color: #9da7b3;
+}
+
+.game {
+    max-width: 700px;
+    margin: 20px auto 70px;
+    padding: 25px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 15px;
+}
+
+.game-top {
+    display: flex;
+    justify-content: space-between;
+    color: #58a6ff;
+    font-weight: bold;
+}
+
+.progress {
+    height: 7px;
+    background: #30363d;
+    border-radius: 10px;
+    margin: 20px 0;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #238636;
+    transition: width .3s;
+}
+
+h2 {
+    font-size: 23px;
+}
+
+.game-info {
+    color: #9da7b3;
+    font-size: 14px;
+}
+
+.moves {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 25px 0;
+}
+
+.moves-title {
+    color: #58a6ff;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.move-list {
+    display: grid;
+    grid-template-columns: 35px 1fr 1fr;
+    gap: 12px 10px;
+    line-height: 1.4;
+}
+
+.move-number {
+    color: #777;
+}
+
+.move {
+    font-family: monospace;
+    font-size: 15px;
+}
+
+.question {
+    margin: 25px 0 15px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.answer {
+    background: #21262d;
+    border: 1px solid #444c56;
+    color: white;
+    padding: 17px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 17px;
+    transition: .2s;
+}
+
+.answer:hover:not(:disabled) {
+    border-color: #58a6ff;
+    background: #26364b;
+}
+
+.answer:disabled {
+    cursor: default;
+    opacity: .8;
+}
+
+.answer.correct {
+    background: #173d2b;
+    border-color: #2ea043;
+}
+
+.answer.wrong {
+    background: #4a2025;
+    border-color: #f85149;
+}
+
+.feedback {
+    display: none;
+    margin-top: 20px;
+    padding: 16px;
+    background: #21262d;
+    border-radius: 9px;
+    line-height: 1.6;
+}
+
+.next {
+    display: none;
+    width: 100%;
+    margin-top: 20px;
+    padding: 15px;
+    background: #238636;
+    border: none;
+    color: white;
+    font-size: 16px;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.next:hover {
+    background: #2ea043;
+}
+
+.result {
+    display: none;
+    text-align: center;
+    padding: 30px 10px;
+}
+
+.result h2 {
+    font-size: 35px;
+}
+
+.result-score {
+    color: #58a6ff;
+    font-size: 55px;
+    font-weight: bold;
+    margin: 25px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    border-top: 1px solid #30363d;
+    color: #777;
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 0 15px;
+    }
+
+    .logo {
+        font-size: 17px;
+    }
+
+    nav a {
+        margin-left: 10px;
+        font-size: 13px;
+    }
+
+    .hero h1 {
+        font-size: 29px;
+    }
+
+    .game {
+        margin: 15px;
+        padding: 17px;
+    }
+
+    .answer {
+        padding: 13px 5px;
+        font-size: 15px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-    <header>
-        <h2>♟ Chess Hidden Gambit</h2>
-        <span>Home</span>
-    </header>
+<header>
+    <div class="logo">♟ Chess Hidden Gambit</div>
+    <nav>
+        <a href="#">Home</a>
+        <a href="#game">Play</a>
+    </nav>
+</header>
 
-    <section class="hero">
-        <h1>Discover Your Next Gambit.</h1>
-        <p>Welcome to Chess Hidden Gambit.</p>
-        <button onclick="alert('Welcome to Chess Hidden Gambit!')">
-            Explore More
+<section class="hero">
+    <h1>Guess the Elo</h1>
+    <p>Can you recognize a player's chess level?</p>
+</section>
+
+<main class="game" id="game">
+
+    <div class="game-top">
+        <span>♟ BEGINNER CHALLENGE</span>
+        <span id="round">ROUND 1 / 5</span>
+    </div>
+
+    <div class="progress">
+        <div class="progress-bar" id="progress"></div>
+    </div>
+
+    <h2>Guess the player's rating!</h2>
+    <p class="game-info">
+        Study the moves and estimate the average rating
+        of the players in this demo game.
+    </p>
+
+    <div class="moves">
+        <div class="moves-title">GAME MOVES</div>
+        <div class="move-list" id="moves"></div>
+    </div>
+
+    <div class="question">What is your Elo guess?</div>
+
+    <div class="answers" id="answers"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="next" id="next" onclick="nextRound()">
+        Next Round →
+    </button>
+
+    <div class="result" id="result">
+        <h2>Challenge completed!</h2>
+        <div class="result-score" id="finalScore">0 / 5</div>
+        <p id="message"></p>
+        <button class="next" style="display:block"
+                onclick="restartGame()">
+            Play Again
         </button>
-    </section>
+    </div>
 
-    <footer>
-        © 2026 Chess Hidden Gambit
-    </footer>
+</main>
+
+<footer>
+    © 2026 Chess Hidden Gambit · Made for chess players.
+</footer>
+
+<script>
+
+const games = [
+
+{
+    moves: [
+        "e4","e5","Nf3","Nc6",
+        "Bc4","Bc5","c3","Nf6",
+        "d4","exd4","cxd4","Bb4+"
+    ],
+    rating: 700,
+    explanation: "This introductory example contains basic opening development and simple tactical ideas."
+},
+
+{
+    moves: [
+        "d4","d5","c4","e6",
+        "Nc3","Nf6","Bg5","Be7",
+        "e3","O-O","Nf3","h6",
+        "Bh4","b6"
+    ],
+    rating: 900,
+    explanation: "This example shows more structured opening development and familiar positional ideas."
+},
+
+{
+    moves: [
+        "e4","c5","Nf3","d6",
+        "d4","cxd4","Nxd4","Nf6",
+        "Nc3","a6","Be3","e5",
+        "Nb3","Be6"
+    ],
+    rating: 1100,
+    explanation: "This example features a Sicilian Defence structure and more developed opening knowledge."
+},
+
+{
+    moves: [
+        "Nf3","d5","g3","Nf6",
+        "Bg2","e6","O-O","Be7",
+        "d3","O-O","Nbd2","c5",
+        "e4","Nc6"
+    ],
+    rating: 1300,
+    explanation: "This example uses a flexible opening setup and more deliberate positional play."
+},
+
+{
+    moves: [
+        "e4","e5","Bc4","Nf6",
+        "d3","Nc6","Nc3","Bc5",
+        "f4","d6","Nf3","O-O",
+        "Na4","Bb6"
+    ],
+    rating: 1500,
+    explanation: "This example features a more developed opening and several strategic decisions."
+}
+
+];
+
+const options = [600, 900, 1200, 1500];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function showGame() {
+
+    answered = false;
+
+    const game = games[current];
+
+    document.getElementById("round").textContent =
+        `ROUND ${current + 1} / ${games.length}`;
+
+    document.getElementById("progress").style.width =
+        `${(current / games.length) * 100}%`;
+
+    const moveBox = document.getElementById("moves");
+    moveBox.innerHTML = "";
+
+    for (let i = 0; i < game.moves.length; i += 2) {
+
+        const number = document.createElement("span");
+        number.className = "move-number";
+        number.textContent = `${i / 2 + 1}.`;
+
+        const white = document.createElement("span");
+        white.className = "move";
+        white.textContent = game.moves[i] || "";
+
+        const black = document.createElement("span");
+        black.className = "move";
+        black.textContent = game.moves[i + 1] || "";
+
+        moveBox.append(number, white, black);
+    }
+
+    const answerBox = document.getElementById("answers");
+    answerBox.innerHTML = "";
+
+    options.forEach(value => {
+
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.textContent = `${value} Elo`;
+
+        button.onclick = () => checkAnswer(value, button);
+
+        answerBox.appendChild(button);
+    });
+
+    document.getElementById("feedback").style.display = "none";
+    document.getElementById("next").style.display = "none";
+    document.getElementById("result").style.display = "none";
+    document.getElementById("answers").style.display = "grid";
+    document.querySelector(".question").style.display = "block";
+}
+
+function checkAnswer(value, button) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const game = games[current];
+    const buttons = document.querySelectorAll(".answer");
+
+    buttons.forEach(b => {
+        b.disabled = true;
+
+        if (parseInt(b.textContent) === game.rating) {
+            b.classList.add("correct");
+        }
+    });
+
+    const feedback = document.getElementById("feedback");
+
+    if (value === game.rating) {
+
+        score++;
+        feedback.innerHTML =
+            `<strong style="color:#3fb950">Correct! +1 point</strong><br>
+            Demo rating: ${game.rating} Elo.<br>${game.explanation}`;
+
+    } else {
+
+        button.classList.add("wrong");
+
+        feedback.innerHTML =
+            `<strong style="color:#f85149">Not quite!</strong><br>
+            The illustrative answer is ${game.rating} Elo.<br>
+            ${game.explanation}`;
+    }
+
+    feedback.style.display = "block";
+
+    const next = document.getElementById("next");
+    next.style.display = "block";
+
+    next.textContent = current === games.length - 1
+        ? "See My Results →"
+        : "Next Round →";
+}
+
+function nextRound() {
+
+    if (!answered) return;
+
+    current++;
+
+    if (current >= games.length) {
+        finishGame();
+    } else {
+        showGame();
+    }
+}
+
+function finishGame() {
+
+    document.getElementById("progress").style.width = "100%";
+    document.getElementById("answers").style.display = "none";
+    document.querySelector(".question").style.display = "none";
+    document.querySelector(".moves").style.display = "none";
+    document.getElementById("next").style.display = "none";
+
+    const result = document.getElementById("result");
+    result.style.display = "block";
+
+    document.getElementById("finalScore").textContent =
+        `${score} / ${games.length}`;
+
+    let message = "Keep practising! Every game helps you improve.";
+
+    if (score === 5) {
+        message = "Perfect score! Amazing work!";
+    } else if (score >= 3) {
+        message = "Great job! You know your chess levels!";
+    }
+
+    document.getElementById("message").textContent = message;
+}
+
+function restartGame() {
+
+    current = 0;
+    score = 0;
+
+    document.querySelector(".moves").style.display = "block";
+
+    showGame();
+}
+
+showGame();
+
+</script>
 
 </body>
 </html>
